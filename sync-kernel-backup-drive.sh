@@ -33,8 +33,9 @@ mount /dev/mapper/luks_boot /tmp/boot
 mount /dev/mapper/luks_boot_bak /tmp/boot_bak
 
 
-# Copy liux kernel file to backup location
-cp -a /tmp/boot/vmlinuz-linux /tmp/boot_bak
+# Copy linux kernel and its matching initramfs to backup location
+# Both are needed: the initramfs only contains modules for its own kernel version
+cp -a /tmp/boot/vmlinuz-linux /tmp/boot/initramfs-linux.img /tmp/boot_bak
 
 # Cleanup
 umount /tmp/boot
