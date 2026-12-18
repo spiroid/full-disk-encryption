@@ -16,8 +16,11 @@ fi
 # open usb boot stick
 "${BASH_SOURCE%/*}/boot-open.sh" $usb_stick
 
-# System update + upgrade
-pacman -Syu
+# Update the keyring first, otherwise signatures may be rejected after a long time without updates
+pacman -Sy --needed --noconfirm archlinux-keyring
+
+# System upgrade
+pacman -Su
 
 # initramfs + grub updates
 "${BASH_SOURCE%/*}/update-boot-sequence.sh"
