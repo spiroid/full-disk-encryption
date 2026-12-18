@@ -40,11 +40,13 @@ umount $mount_boot
 
 # Partitions
 # Mount with subvolumes and correct options
-mount -o compress=lzo,noatime,space_cache,autodefrag,ssd,subvol=@ /dev/mapper/luks_root /mnt
-mount -o compress=lzo,noatime,space_cache,autodefrag,ssd,subvol=@var /dev/mapper/luks_root /mnt/var
-mount -o compress=lzo,noatime,nodev,nosuid,noexec,space_cache,autodefrag,ssd,subvol=@varlog /dev/mapper/luks_root /mnt/var/log
-mount -o compress=lzo,noatime,space_cache,autodefrag,ssd,subvol=@snapshots /dev/mapper/luks_root /mnt/.snapshots
-mount -o compress=lzo,noatime,nodev,nosuid,space_cache,autodefrag,ssd,subvol=@home /dev/mapper/luks_root /mnt/home
+# No space_cache option: the filesystem uses v2 (free space tree) since 2026-12-18,
+# asking for v1 would make the mount fail
+mount -o compress=lzo,noatime,autodefrag,ssd,subvol=@ /dev/mapper/luks_root /mnt
+mount -o compress=lzo,noatime,autodefrag,ssd,subvol=@var /dev/mapper/luks_root /mnt/var
+mount -o compress=lzo,noatime,nodev,nosuid,noexec,autodefrag,ssd,subvol=@varlog /dev/mapper/luks_root /mnt/var/log
+mount -o compress=lzo,noatime,autodefrag,ssd,subvol=@snapshots /dev/mapper/luks_root /mnt/.snapshots
+mount -o compress=lzo,noatime,nodev,nosuid,autodefrag,ssd,subvol=@home /dev/mapper/luks_root /mnt/home
 
 # Mount boot parition
 mount /dev/mapper/luks_boot /mnt/boot
@@ -58,7 +60,7 @@ arch-chroot /mnt
 
 
 # In the chroot, launch
-# /home/spiroid/bin/update-boot-sequence.sh
+# /home/spiroid/scripts/full-disk-encryption/update-boot-sequence.sh
 # and then ctrd+D
 
 # Cleanup
@@ -74,5 +76,5 @@ umount /mnt
 
 cryptsetup luksClose luks_boot
 cryptsetup luksClose luks_root
-swap_off /dev/mapper/luks_swap
+swapoff /dev/mapper/luks_swap
 cryptsetup luksClose luks_swap
